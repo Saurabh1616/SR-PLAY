@@ -1,0 +1,71 @@
+name: Auto-sync TBCPL data
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # every 6 hours
+  workflow_dispatch:         # allow manual trigger from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-tbcpl
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync links and logos from TBCPL
+        run: python scripts/sync_tbcpl.py
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet -- public/index.html public/logo && [ -z "$(git ls-files --others --exclude-standard public/logo)" ]; then
+            echo "No upstream changes from TBCPL."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate inline JS syntax
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          python - <<'PY'
+          import re
+          html = open("public/index.html", encoding="utf-8").read()
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert scripts, "No inline <script> blocks found"
+          open("/tmp/srplay_check.js", "w", encoding="utf-8").write(scripts[-1])
+          PY
+          node --check /tmp/srplay_check.js
+
+      - name: Commit and push changes
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          # Commit as the repo owner so Vercel accepts the deployment automatically.
+          git config user.name  "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+          git add public/index.html public/logo
+          git commit -m "chore: auto-sync data from TBCPL ($(date -u +%Y-%m-%d))"
+          git push
+
+      - name: Trigger Vercel deploy (optional)
+        if: steps.changes.outputs.changed == 'true' && env.VERCEL_DEPLOY_HOOK != ''
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Deploy triggered."

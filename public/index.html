@@ -1213,7 +1213,7 @@
     "isFavorite": true
   },
   {
-    "id": "sport+",
+    "id": "sport",
     "name": "Sport+",
     "url": "https://en97.sportplus.watch/",
     "category": "livetv",
@@ -1363,7 +1363,7 @@
     "isFavorite": false
   },
   {
-    "id": "disney+",
+    "id": "disney",
     "name": "Disney+",
     "url": "https://www.disneyplus.com/identity/login/",
     "category": "paid",
@@ -1423,7 +1423,7 @@
     "isFavorite": false
   },
   {
-    "id": "apple_tv+",
+    "id": "apple_tv",
     "name": "Apple TV+",
     "url": "https://tv.apple.com/",
     "category": "paid",
@@ -1443,7 +1443,7 @@
     "isFavorite": false
   },
   {
-    "id": "paramount+",
+    "id": "paramount",
     "name": "Paramount+",
     "url": "https://www.paramountplus.com/account/signin/",
     "category": "paid",
@@ -1463,7 +1463,7 @@
     "isFavorite": false
   },
   {
-    "id": "mgm+",
+    "id": "mgm",
     "name": "MGM+",
     "url": "https://www.mgmplus.com/",
     "category": "paid",
@@ -1483,7 +1483,7 @@
     "isFavorite": false
   },
   {
-    "id": "amc+",
+    "id": "amc",
     "name": "AMC+",
     "url": "https://www.amcplus.com/login",
     "category": "paid",
@@ -1973,7 +1973,7 @@
     "isFavorite": false
   },
   {
-    "id": "disney+hotstar",
+    "id": "disney_hotstar",
     "name": "Disney+HotStar",
     "url": "https://www.hotstar.com/in",
     "category": "paid",
@@ -2105,35 +2105,39 @@
       },
 
       loadStorage() {
-        const stored = localStorage.getItem('srplay_sites_v5');
-        if (stored) {
-          try {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length >= MASTER_SITES.length) {
-              this.sites = parsed;
-              return;
-            }
-          } catch(e) {}
-        }
-
-        // Fresh sync from MASTER_SITES while preserving any favorites toggled in v4
-        const prevFavIds = new Set();
+        // Store only favorite IDs so returning users always get the latest auto-synced MASTER_SITES.
+        let favIds = null;
         try {
-          const prev = JSON.parse(localStorage.getItem('srplay_sites_v4') || '[]');
-          if (Array.isArray(prev)) {
-            prev.forEach(s => { if (s && s.isFavorite) prevFavIds.add(s.id); });
+          const savedFavs = localStorage.getItem('srplay_favorites');
+          if (savedFavs) {
+            const parsed = JSON.parse(savedFavs);
+            if (Array.isArray(parsed)) favIds = new Set(parsed);
           }
         } catch(e) {}
 
+        // One-time migration from legacy srplay_sites_v5 / v4 caches.
+        if (favIds === null) {
+          for (const legacyKey of ['srplay_sites_v5', 'srplay_sites_v4']) {
+            try {
+              const prev = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+              if (Array.isArray(prev)) {
+                favIds = new Set(prev.filter(s => s && s.isFavorite).map(s => s.id));
+                break;
+              }
+            } catch(e) {}
+          }
+        }
+
         this.sites = MASTER_SITES.map(s => ({
           ...s,
-          isFavorite: prevFavIds.size > 0 ? prevFavIds.has(s.id) : !!s.isFavorite
+          isFavorite: favIds !== null ? favIds.has(s.id) : !!s.isFavorite
         }));
         this.saveStorage();
       },
 
       saveStorage() {
-        localStorage.setItem('srplay_sites_v5', JSON.stringify(this.sites));
+        const favIds = this.sites.filter(s => s.isFavorite).map(s => s.id);
+        localStorage.setItem('srplay_favorites', JSON.stringify(favIds));
       },
 
       async fetchRealVisitorCount() {
