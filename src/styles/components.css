@@ -1,0 +1,98 @@
+/* The little panel that stands for a price. */
+.swatch { flex: none; display: inline-block; width: 0.95em; height: 0.6em; border-radius: 1.5px; background: var(--price); }
+
+/* ── Buttons ────────────────────────────────────────────────────── */
+.actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 3.25rem; padding: 0 1.35rem;
+  border-radius: 6px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background 0.25s, color 0.25s, scale 0.18s;
+}
+.btn:active { scale: 0.96; }
+.btn-main { background: var(--text); color: var(--ink); }
+.btn-main:hover { background: var(--free); }
+.btn-icon { display: grid; overflow: hidden; }
+.btn-main:hover .btn-icon svg { animation: pass 0.45s var(--ease-out); }
+.btn-icon:has(.lucide-arrow-down) { --from: 0, -130%; --to: 0, 130%; }
+.btn-icon { --from: -130%, 130%; --to: 130%, -130%; }
+@keyframes pass {
+  0% { transform: none; }
+  49% { transform: translate(var(--to)); }
+  50% { transform: translate(var(--from)); }
+  100% { transform: none; }
+}
+.btn-quiet { background: var(--raised); }
+.btn-quiet:hover { background: var(--line); }
+.text-btn { color: var(--soft); text-decoration: underline; text-underline-offset: 0.25em; padding: 0.4rem 0; }
+.text-btn:hover { color: var(--text); }
+.icon-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 6px; color: var(--soft); transition: color 0.2s, background 0.2s, scale 0.18s; }
+.icon-btn:hover { background: var(--raised); color: var(--text); }
+.icon-btn:active { scale: 0.88; }
+.save[aria-pressed='true'] svg { fill: currentColor; animation: saved 0.4s var(--ease-out); }
+.save[aria-pressed='true'] { color: var(--text); }
+@keyframes saved { from { transform: translateY(-7px) scaleY(1.25); } }
+
+/* ── Ident: a name filling its panel ────────────────────────────── */
+.ident {
+  position: relative; display: block; aspect-ratio: 1.6; container-type: inline-size; overflow: hidden;
+  background: var(--price); color: var(--ink); border-radius: var(--panel-radius);
+}
+.ident-text {
+  position: absolute; left: 7.6cqw; bottom: 7cqw; display: grid; font-family: var(--display); font-weight: 800;
+  line-height: 0.92; white-space: nowrap; letter-spacing: 0;
+}
+
+/* ── Tiles ──────────────────────────────────────────────────────── */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: 2.6rem 1rem; }
+.tile { position: relative; perspective: 700px; --mx: 0.5; --my: 0.5; }
+.tile-link { display: block; text-decoration: none; border-radius: var(--panel-radius); }
+.tile-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.tile .save { position: absolute; z-index: 2; right: -0.4rem; bottom: auto; margin-top: 0.35rem; top: calc(100cqw / 1.6); }
+.tile { container-type: inline-size; }
+.tile .ident { transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out); }
+.tile .ident::after {
+  content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(circle at calc(var(--mx) * 100%) calc(var(--my) * 100%), rgb(255 255 255 / 0.55), transparent 55%);
+}
+@media (hover: hover) {
+  .tile:not(.tile-row):hover .ident {
+    transform: rotateY(calc((var(--mx) - 0.5) * 18deg)) rotateX(calc((0.5 - var(--my)) * 14deg)) translateZ(18px);
+    box-shadow: calc((0.5 - var(--mx)) * 14px) calc((0.5 - var(--my)) * 14px + 6px) 0 -1px color-mix(in srgb, var(--price) 34%, var(--void));
+    transition-duration: 0.12s;
+  }
+  .tile:not(.tile-row):hover .ident { --price: inherit; }
+  .tile:hover .ident::after { opacity: 1; }
+}
+.tile-meta { display: grid; gap: 0.35rem; padding: 0.85rem 2.9rem 0 0; }
+.tile-blurb { line-height: 1.42; font-size: 0.95rem; }
+.tile-cost { display: flex; align-items: center; gap: 0.5rem; color: var(--soft); font-size: var(--step--1); }
+
+/* As a list: a programme guide. */
+.tiles-list { display: block; }
+.tile-row { display: grid; grid-template-columns: 9.5rem 1fr 2.75rem; gap: 1.4rem; align-items: center; padding: 0.6rem 0; border-radius: 6px; container-type: normal; }
+.tile-row .tile-meta { grid-template-columns: 1.6fr 1fr; gap: 0.4rem 2rem; padding: 0; align-items: center; }
+.tile-row .save { position: relative; inset: auto; margin: 0; }
+.tile-row .ident { transition: translate 0.4s var(--ease-out); }
+.tile-row:hover .ident { translate: 8px 0; }
+@media (max-width: 47.99rem) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 0.8rem; }
+  .tile-blurb { font-size: 0.875rem; }
+  .tile-meta { padding-right: 0; }
+  .tile:not(.tile-row) .tile-cost { min-height: 2.75rem; }
+  .tile:not(.tile-row) { display: flex; flex-direction: column; }
+  .tile:not(.tile-row) .tile-meta { flex: 1; grid-template-rows: 1fr auto; }
+  .tile:not(.tile-row) .save { top: auto; bottom: 0; }
+  .tiles-list { display: block; }
+  .tile-row { grid-template-columns: 6.6rem 1fr 2.75rem; gap: 0.9rem; }
+  .tile-row .tile-meta { grid-template-columns: 1fr; }
+}
+
+/* ── Empty states ───────────────────────────────────────────────── */
+.empty { display: grid; justify-items: start; gap: 1.1rem; padding: 3rem 0; max-width: 46ch; }
+.empty h1, .empty h2 { font-size: var(--step-3); font-stretch: 90%; }
+.empty p { color: var(--soft); }
+.empty-panels { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; }
+.empty-panels i { width: 5rem; aspect-ratio: 1.6; border: 2px dashed var(--line); border-radius: var(--panel-radius); }
+.empty-panels i:nth-child(2) { translate: 0 0.6rem; rotate: 4deg; }
+
+@media (max-width: 30rem) { .btn { padding: 0 1.05rem; gap: 0.5rem; } }

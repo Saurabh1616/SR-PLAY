@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08090f" />
+    <meta name="color-scheme" content="dark" />
+    <title>SR PLAY: find where to watch and read, legally</title>
+    <meta name="description" content="A hand-picked directory of legal places to watch films, shows, anime, live TV and sport, and to read manga and comics. Filter by country and price." />
+    <link rel="canonical" href="https://srplay.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SR PLAY" />
+    <meta property="og:title" content="SR PLAY: find where to watch and read, legally" />
+    <meta property="og:description" content="A hand-picked directory of legal places to watch films, shows, anime, live TV and sport, and to read manga and comics. Filter by country and price." />
+    <meta property="og:url" content="https://srplay.vercel.app/" />
+    <meta property="og:image" content="https://srplay.vercel.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Intro plays once per session, on the home page only, and never for reduced motion.
+      try {
+        if (location.pathname === '/' && !sessionStorage.getItem('srplay_intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          document.documentElement.classList.add('intro');
+      } catch (e) {}
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>SR PLAY needs JavaScript to show its directory.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
